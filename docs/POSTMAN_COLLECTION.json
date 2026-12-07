@@ -1,0 +1,216 @@
+{
+  "info": {
+    "name": "E-Challan Smart Traffic Fine Management System",
+    "description": "Postman v2.1 collection for the local E-Challan modular monolith API (http://localhost:5000/api).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "challanId", "value": "CHLN-2026-100010" },
+    { "key": "vehicleNumber", "value": "DL01AB1234" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Citizen",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Citizen\",\n  \"email\": \"test.citizen@citizen.demo\",\n  \"mobile\": \"9811122233\",\n  \"password\": \"Citizen@123\",\n  \"vehicleNumber\": \"DL09ZZ1122\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login (Sets HttpOnly Cookie)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"rahul.verma@citizen.demo\",\n  \"password\": \"Citizen@123\",\n  \"rememberMe\": true\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Update Citizen Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rahul Verma\",\n  \"mobile\": \"9811112201\",\n  \"vehicleNumbers\": [\"DL01AB1234\", \"DL03XY7788\"]\n}"
+            },
+            "url": "{{baseUrl}}/auth/profile"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Challans",
+      "item": [
+        {
+          "name": "Get Violation Catalog (Public)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/challans/catalog"
+          }
+        },
+        {
+          "name": "Search Challans by Vehicle (Public / Auth)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/challans/vehicle/{{vehicleNumber}}"
+          }
+        },
+        {
+          "name": "Create Challan (Police / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vehicleNumber\": \"DL01AB1234\",\n  \"ownerName\": \"Rahul Verma\",\n  \"violationType\": \"Overspeeding\",\n  \"description\": \"Speeding 85 km/h in 60 km/h zone (Demo)\",\n  \"fineAmount\": 1500,\n  \"location\": \"Ring Road Sector 14\",\n  \"violationDate\": \"2026-12-07T12:00:00.000Z\",\n  \"remarks\": \"Radar capture\"\n}"
+            },
+            "url": "{{baseUrl}}/challans"
+          }
+        },
+        {
+          "name": "List Challans (Role Scoped)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/challans?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Get Challan By ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/challans/{{challanId}}"
+          }
+        },
+        {
+          "name": "Update Challan Details (Police / Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"location\": \"Ring Road Sector 15 Gate\",\n  \"remarks\": \"Location corrected after patrol review\"\n}"
+            },
+            "url": "{{baseUrl}}/challans/{{challanId}}"
+          }
+        },
+        {
+          "name": "Update Challan Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DISPUTED\",\n  \"remarks\": \"Dispute submitted for review\"\n}"
+            },
+            "url": "{{baseUrl}}/challans/{{challanId}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payments",
+      "item": [
+        {
+          "name": "Simulate Payment (Citizen / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"challanId\": \"{{challanId}}\",\n  \"paymentMethod\": \"UPI\"\n}"
+            },
+            "url": "{{baseUrl}}/payments/simulate"
+          }
+        },
+        {
+          "name": "List Payments",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/payments?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Get Payment Receipt",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/payments/receipt/TXN-20260001-DEMO"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboards & Admin",
+      "item": [
+        {
+          "name": "Citizen Dashboard",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/citizen" }
+        },
+        {
+          "name": "Police Dashboard",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/police" }
+        },
+        {
+          "name": "Admin Dashboard",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/admin" }
+        },
+        {
+          "name": "List Users (Admin)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/users?page=1&limit=12" }
+        },
+        {
+          "name": "Create Officer/Admin (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Inspector Arjun Verma\",\n  \"email\": \"officer.arjun@echallan.gov.demo\",\n  \"mobile\": \"9800000199\",\n  \"password\": \"Police@123\",\n  \"role\": \"TRAFFIC_POLICE\",\n  \"badgeNumber\": \"TP-WEST-309\"\n}"
+            },
+            "url": "{{baseUrl}}/users"
+          }
+        },
+        {
+          "name": "Get Audit Logs (Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/audit-logs?page=1&limit=15"
+          }
+        }
+      ]
+    }
+  ]
+}
